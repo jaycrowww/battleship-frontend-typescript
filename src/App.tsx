@@ -10,15 +10,27 @@ export default function Board() {
 
   // This kind of typing works, it follows useState
   const [squares, setSquares] = useState<Array<string | null>>(Array(9).fill(null));
+  const [xIsNext, setXIsNext] = useState<boolean>(true);
 
   // This method creates a copy of the squares array - with slice().
   // Then update the square value to 'X'. This would be the index of the specific square.
   // And call the Board setter for squares to update the squares value to the new copy.
   // Calling setSquares lets React know the state of the component has changed.
   function handleClick(index: number) {
+
+    // check if square is already taken
+    if (squares[index]) {
+      return;
+    }
+
     const nextSquares = squares.slice();
-    nextSquares[index] = "X";
+    if (xIsNext) {
+      nextSquares[index] = "X";
+    } else {
+      nextSquares[index] = "O";
+    }
     setSquares(nextSquares)
+    setXIsNext(!xIsNext);
   }
 
   return (
