@@ -19,7 +19,7 @@ export default function Board() {
   function handleClick(index: number) {
 
     // check if square is already taken
-    if (squares[index]) {
+    if (squares[index] || calculateWinner(squares)) {
       return;
     }
 
@@ -33,8 +33,17 @@ export default function Board() {
     setXIsNext(!xIsNext);
   }
 
+  const winner = calculateWinner(squares);
+  let status : string;
+  if (winner) {
+    status = "Winner: " + winner;
+  } else {
+    status = "Next Player: " + (xIsNext ? "X" : "O");
+  }
+
   return (
     <>
+      <div className = "status">{status}</div>
       <div className="board-row">
         <Square value={squares[0]} onSquareClick={() => handleClick(0)} />
         <Square value={squares[1]} onSquareClick={() => handleClick(1)} />
@@ -52,6 +61,27 @@ export default function Board() {
       </div>
     </>
   );
+
+  // This function provided by the react tic tac toe - checks if any of the winning combinations are present.
+    function calculateWinner(squares) {
+    const lines = [
+      [0, 1, 2],
+      [3, 4, 5],
+      [6, 7, 8],
+      [0, 3, 6],
+      [1, 4, 7],
+      [2, 5, 8],
+      [0, 4, 8],
+      [2, 4, 6]
+    ];
+    for (const element of lines) {
+      const [a, b, c] = element;
+      if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) {
+        return squares[a];
+      }
+    }
+    return null;
+  }
 }
 
 
