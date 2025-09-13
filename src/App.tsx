@@ -4,6 +4,7 @@ import { useState } from "react";
 export default function Game() {
   const [history, setHistory] = useState([[Array(9).fill(null)]]);
   const [xIsNext, setXIsNext] = useState<boolean>(true);
+  const [isAscending, setIsAscending] = useState<boolean>(true);
 
   // this const lets the game know what move we are currently viewin
   const [currentMove, setCurrentMove] = useState(0);
@@ -57,6 +58,15 @@ export default function Game() {
     }
 
   });
+  
+  // Important to use [...moves].reverse(). It takes a copy of moves.
+  // if its moves.reverse(), reverse modifies the object in place. So I was having the side effect that my sorting was working
+  // prior to me updating <ol>{moves}</ol> to <ol>sortedMoves</ol>
+  const sortedMoves = isAscending ? moves : [...moves].reverse();
+
+  function inverseOrder(){
+    setIsAscending(!isAscending);
+  }
 
   return (
     <div className="game">
@@ -64,7 +74,8 @@ export default function Game() {
         <Board xIsNext={xIsNext} squares={currentSquares} onPlay={handlePlay} />
       </div>
       <div className="game-info">
-        <ol>{moves}</ol>
+        <button onClick={() => inverseOrder()}>Sort {isAscending ? 'Descending' : 'Ascending'}</button>
+        <ol>{sortedMoves}</ol>
       </div>
     </div>
   )
