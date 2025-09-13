@@ -2,16 +2,17 @@ import * as React from "react";
 import { useState } from "react";
 
 export default function Game() {
-  const [history, setHistory] = useState([[Array(9).fill(null)]]);
+  const [history, setHistory] = useState<{squares: any[]; location: string | null}[]>([{squares: Array(9).fill(null), location: null}]);
   const [xIsNext, setXIsNext] = useState<boolean>(true);
   const [isAscending, setIsAscending] = useState<boolean>(true);
 
   // this const lets the game know what move we are currently viewin
   const [currentMove, setCurrentMove] = useState(0);
   // currentMove is an index of history, this assigns currentSquares to a move in history
-  const currentSquares = history[currentMove];
+  const currentSquares = history[currentMove].squares;
 
-  function handlePlay(nextSquares) {
+
+  function handlePlay(nextSquares, coord: string) {
 
     // spread operator '...history'
     // Here, [...history, nextSquares] creates a new array that contains all the items in history, followed by nextSquares.
@@ -20,7 +21,7 @@ export default function Game() {
     // setXIsNext(!xIsNext);
 
     // By slicing history, we ensure that new gameplay is created when jumpTo move occurs and changes the history
-    const nextHistory = [...history.slice(0, currentMove + 1), nextSquares];
+    const nextHistory = [...history.slice(0, currentMove + 1), {squares: nextSquares, location: coord}];
     setHistory(nextHistory);
 
     setCurrentMove(nextHistory.length - 1);
@@ -33,10 +34,10 @@ export default function Game() {
 
   }
 
-  const moves = history.map((squares, move) => {
+  const moves = history.map((step, move) => {
     let description;
     if (move > 0) {
-      description = 'Go to move #' + move;
+      description = `Go to move #${move}, location: ${step.location}`;
     } else {
       description = 'Go to game start';
     }
@@ -44,7 +45,7 @@ export default function Game() {
     if (move == history.length - 1) {
       return (
         <li key={move}>
-          <p>You are at move #{move}</p>
+          <p>You are at move #{move} {step.location}</p>
         </li>
       );
 
@@ -58,13 +59,13 @@ export default function Game() {
     }
 
   });
-  
+
   // Important to use [...moves].reverse(). It takes a copy of moves.
   // if its moves.reverse(), reverse modifies the object in place. So I was having the side effect that my sorting was working
   // prior to me updating <ol>{moves}</ol> to <ol>sortedMoves</ol>
   const sortedMoves = isAscending ? moves : [...moves].reverse();
 
-  function inverseOrder(){
+  function inverseOrder() {
     setIsAscending(!isAscending);
   }
 
@@ -101,8 +102,16 @@ export function Board({ xIsNext, squares, onPlay }) {
     } else {
       nextSquares[index] = "O";
     }
-    onPlay(nextSquares);
 
+    const coord:string  = calculateCoords(index);
+    onPlay(nextSquares, coord);
+
+  }
+
+  function calculateCoords(i : number): string {
+    const row = Math.floor(i / 3);
+    const col = i % 3;
+    return `(${col}, ${row})`; // Conventionally (col, row)
   }
 
   const winner = calculateWinner(squares);
@@ -138,7 +147,7 @@ export function Board({ xIsNext, squares, onPlay }) {
 
 
 
-// Example of html elements that the map functions are generating if written without a loop.
+  // Example of html elements that the map functions are generating if written without a loop.
   //  <div className="board-row">
   //     <Square value={squares[0]} onSquareClick={() => handleClick(0)} />
   //     <Square value={squares[1]} onSquareClick={() => handleClick(1)} />
