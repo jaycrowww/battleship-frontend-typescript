@@ -1,16 +1,67 @@
 import * as React from "react";
 import { useState } from "react";
 
-export default function Board() {
-
-  // shared state of the Squares
-
-  // This line did not work below because of how I was trying to type my code.
-  // const {squares, setSquares} = useState(Array<string | null>(9).fill(null));
-
-  // This kind of typing works, it follows useState
-  const [squares, setSquares] = useState<Array<string | null>>(Array(9).fill(null));
+export default function Game() {
+  const [history, setHistory] = useState([[Array(9).fill(null)]]);
   const [xIsNext, setXIsNext] = useState<boolean>(true);
+  
+  // this const lets the game know what move we are currently viewin
+  const [currentMove, setCurrentMove] = useState(0);
+  // currentMove is an index of history, this assigns currentSquares to a move in history
+  const currentSquares = history[currentMove];
+
+  function handlePlay(nextSquares){
+
+    // spread operator '...history'
+    // Here, [...history, nextSquares] creates a new array that contains all the items in history, followed by nextSquares.
+    //  (You can read the ...history spread syntax as “enumerate all the items in history”.)
+    // setHistory([...history, nextSquares]);
+    // setXIsNext(!xIsNext);
+
+    // By slicing history, we ensure that new gameplay is created when jumpTo move occurs and changes the history
+    const nextHistory = [...history.slice(0, currentMove + 1), nextSquares];
+    setHistory(nextHistory);
+
+    setCurrentMove(nextHistory.length - 1);
+    setXIsNext(!xIsNext);
+  }
+
+  function jumpTo(nextMove) {
+    setCurrentMove(nextMove);
+    setXIsNext(nextMove % 2 === 0);
+
+  }
+
+    const moves = history.map((squares, move) => {
+    let description;
+    if (move > 0) {
+      description = 'Go to move #' + move;
+    } else {
+      description = 'Go to game start';
+    }
+    return (
+      <li key ={move}>
+        <button onClick={() => jumpTo(move)}>{description}</button>
+      </li>
+    );
+  });
+
+
+
+  return (
+    <div className = "game">
+      <div className = "game-board">
+        <Board xIsNext = {xIsNext} squares = {currentSquares} onPlay={handlePlay} />
+      </div>
+      <div className = "game-info">
+        <ol>{moves}</ol>
+      </div>
+    </div>
+  )
+
+}
+
+export function Board({xIsNext, squares, onPlay}) {
 
   // This method creates a copy of the squares array - with slice().
   // Then update the square value to 'X'. This would be the index of the specific square.
@@ -29,8 +80,8 @@ export default function Board() {
     } else {
       nextSquares[index] = "O";
     }
-    setSquares(nextSquares)
-    setXIsNext(!xIsNext);
+    onPlay(nextSquares);
+    
   }
 
   const winner = calculateWinner(squares);
