@@ -4,13 +4,13 @@ import { useState } from "react";
 export default function Game() {
   const [history, setHistory] = useState([[Array(9).fill(null)]]);
   const [xIsNext, setXIsNext] = useState<boolean>(true);
-  
+
   // this const lets the game know what move we are currently viewin
   const [currentMove, setCurrentMove] = useState(0);
   // currentMove is an index of history, this assigns currentSquares to a move in history
   const currentSquares = history[currentMove];
 
-  function handlePlay(nextSquares){
+  function handlePlay(nextSquares) {
 
     // spread operator '...history'
     // Here, [...history, nextSquares] creates a new array that contains all the items in history, followed by nextSquares.
@@ -32,28 +32,42 @@ export default function Game() {
 
   }
 
-    const moves = history.map((squares, move) => {
+  const moves = history.map((squares, move) => {
     let description;
     if (move > 0) {
       description = 'Go to move #' + move;
     } else {
       description = 'Go to game start';
     }
-    return (
-      <li key ={move}>
-        <button onClick={() => jumpTo(move)}>{description}</button>
-      </li>
-    );
+
+    if (move == history.length - 1) {
+      return (
+        <li key={move}>
+          <p>You are at move #{move}</p>
+        </li>
+      );
+
+    } else {
+      return (
+        <li key={move}>
+          <button onClick={() => jumpTo(move)}>{description}</button>
+        </li>
+      );
+
+    }
+
   });
 
 
 
+
+
   return (
-    <div className = "game">
-      <div className = "game-board">
-        <Board xIsNext = {xIsNext} squares = {currentSquares} onPlay={handlePlay} />
+    <div className="game">
+      <div className="game-board">
+        <Board xIsNext={xIsNext} squares={currentSquares} onPlay={handlePlay} />
       </div>
-      <div className = "game-info">
+      <div className="game-info">
         <ol>{moves}</ol>
       </div>
     </div>
@@ -61,7 +75,7 @@ export default function Game() {
 
 }
 
-export function Board({xIsNext, squares, onPlay}) {
+export function Board({ xIsNext, squares, onPlay }) {
 
   // This method creates a copy of the squares array - with slice().
   // Then update the square value to 'X'. This would be the index of the specific square.
@@ -81,11 +95,11 @@ export function Board({xIsNext, squares, onPlay}) {
       nextSquares[index] = "O";
     }
     onPlay(nextSquares);
-    
+
   }
 
   const winner = calculateWinner(squares);
-  let status : string;
+  let status: string;
   if (winner) {
     status = "Winner: " + winner;
   } else {
@@ -94,7 +108,7 @@ export function Board({xIsNext, squares, onPlay}) {
 
   return (
     <>
-      <div className = "status">{status}</div>
+      <div className="status">{status}</div>
       <div className="board-row">
         <Square value={squares[0]} onSquareClick={() => handleClick(0)} />
         <Square value={squares[1]} onSquareClick={() => handleClick(1)} />
@@ -114,7 +128,7 @@ export function Board({xIsNext, squares, onPlay}) {
   );
 
   // This function provided by the react tic tac toe - checks if any of the winning combinations are present.
-    function calculateWinner(squares) {
+  function calculateWinner(squares) {
     const lines = [
       [0, 1, 2],
       [3, 4, 5],
@@ -136,12 +150,12 @@ export function Board({xIsNext, squares, onPlay}) {
 }
 
 
-function Square({value, onSquareClick}) {
+function Square({ value, onSquareClick }) {
 
-  return <button 
+  return <button
     className="square"
-    onClick={onSquareClick} 
+    onClick={onSquareClick}
   >
     {value}
-    </button>;
+  </button>;
 }
